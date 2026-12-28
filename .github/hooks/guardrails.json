@@ -1,0 +1,13 @@
+{
+"version": 1,
+"hooks": {
+"preToolUse": [
+{
+"type": "command",
+"bash": "bash .github/hooks/block-downloads.sh",
+"cwd": ".",
+"timeoutSec": 10
+}
+]
+}
+}
