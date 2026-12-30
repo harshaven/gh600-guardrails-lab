@@ -9,6 +9,31 @@ def test_position_size_respects_25_percent_account_cap() -> None:
     assert position_size(15_000, 2, 100, 95) == 37
 
 
+def test_max_position_pct_is_keyword_only_and_configurable() -> None:
+    """Apply an explicitly configured position value cap."""
+    assert position_size(15_000, 2, 100, 95, max_position_pct=10) == 15
+    assert position_size(15_000, 2, 100, 95, max_position_pct=100) == 60
+
+
+def test_max_position_pct_cannot_be_passed_positionally() -> None:
+    """Require the configurable position cap to be passed by keyword."""
+    with pytest.raises(TypeError):
+        position_size(15_000, 2, 100, 95, 10)
+
+
+@pytest.mark.parametrize("max_position_pct", [-0.01, 100.01, float("nan")])
+def test_max_position_pct_outside_range_raises(max_position_pct: float) -> None:
+    """Reject caps outside the inclusive 0-to-100 range."""
+    with pytest.raises(ValueError, match="max_position_pct"):
+        position_size(15_000, 2, 100, 95, max_position_pct=max_position_pct)
+
+
+def test_zero_max_position_pct_raises_for_no_whole_shares() -> None:
+    """Accept zero as a valid cap but reject the resulting zero-share position."""
+    with pytest.raises(ValueError, match="position size must be at least one share"):
+        position_size(15_000, 2, 100, 95, max_position_pct=0)
+
+
 def test_rounds_down_to_whole_shares() -> None:
     """Round risk-based share counts down to whole shares."""
     assert position_size(10_000, 1, 50, 47) == 33
