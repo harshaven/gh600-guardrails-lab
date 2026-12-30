@@ -1,4 +1,4 @@
 # Default owner for everything
-@harshaven
+* @harshaven
 # Agent rules, hooks and workflows need the owner's review
 /.github/ @harshaven
